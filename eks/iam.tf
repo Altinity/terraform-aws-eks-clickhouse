@@ -1,25 +1,5 @@
 data "aws_caller_identity" "current" {}
 
-# Admin role for administrative operations on the EKS cluster
-resource "aws_iam_role" "eks_admin_role" {
-  name = "${var.cluster_name}-eks-admin-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17",
-    Statement = [
-      {
-        Effect = "Allow",
-        Principal = {
-          AWS = "arn:aws:iam::${local.account_id}:root"
-        },
-        Action = "sts:AssumeRole"
-      },
-    ]
-  })
-
-  tags = var.tags
-}
-
 # Cluster role for EKS service to manage resources on behalf of the user.
 resource "aws_iam_role" "eks_cluster_role" {
   name = "${var.cluster_name}-eks-cluster-role"
@@ -60,43 +40,6 @@ resource "aws_iam_role" "eks_node_role" {
   tags = var.tags
 }
 
-resource "aws_iam_policy" "eks_admin_policy" {
-  name        = "${var.cluster_name}-eks-admin-policy"
-  description = "EKS Admin Policy"
-
-  policy = jsonencode({
-    Version = "2012-10-17",
-    Statement = [
-      {
-        Effect = "Allow",
-        Action = [
-          "eks:CreateCluster",
-          "eks:TagResource",
-          "eks:DescribeCluster"
-        ],
-        Resource = "arn:aws:eks:${var.region}:${local.account_id}:cluster/${var.cluster_name}"
-      },
-      {
-        Effect   = "Allow",
-        Action   = "iam:CreateServiceLinkedRole",
-        Resource = "arn:aws:iam::${local.account_id}:role/aws-service-role/eks.amazonaws.com/AWSServiceRoleForAmazonEKS",
-        Condition = {
-          "ForAnyValue:StringEquals" = {
-            "iam:AWSServiceName" = "eks"
-          }
-        }
-      },
-      {
-        Effect   = "Allow",
-        Action   = "iam:PassRole",
-        Resource = aws_iam_role.eks_cluster_role.arn
-      },
-    ]
-  })
-
-  tags = var.tags
-}
-
 resource "aws_iam_role_policy_attachment" "eks_cluster_policy_attachment" {
   role       = aws_iam_role.eks_cluster_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
@@ -106,11 +49,6 @@ resource "aws_iam_role_policy_attachment" "eks_cluster_policy_attachment" {
 resource "aws_iam_role_policy_attachment" "eks_vpc_resource_controller_attachment" {
   role       = aws_iam_role.eks_cluster_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSVPCResourceController"
-}
-
-resource "aws_iam_role_policy_attachment" "eks_admin_attach" {
-  role       = aws_iam_role.eks_admin_role.name
-  policy_arn = aws_iam_policy.eks_admin_policy.arn
 }
 
 resource "aws_iam_role_policy_attachment" "eks_worker_node_policy" {
