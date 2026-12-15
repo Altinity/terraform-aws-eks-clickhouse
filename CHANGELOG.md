@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1](https://github.com/Altinity/terraform-aws-eks-clickhouse/compare/v0.6.0...v0.6.1)
+### Security
+- Remove the unused `<cluster_name>-eks-admin-role` IAM role and `<cluster_name>-eks-admin-policy` policy. The role's trust policy delegated `sts:AssumeRole` to the whole AWS account (`:root`), and nothing in the module used it. Upgrading destroys both resources and their attachment; anything outside the module that assumes this role must be migrated first ([#36](https://github.com/Altinity/terraform-aws-eks-clickhouse/pull/36), [3cfb9d7](https://github.com/Altinity/terraform-aws-eks-clickhouse/commit/3cfb9d7)).
+
 ## [0.6.0](https://github.com/Altinity/terraform-aws-eks-clickhouse/compare/v0.5.7...v0.6.0)
 ### Added
 - Identify node AMI type based on instance selection ([383b21f](https://github.com/Altinity/terraform-aws-eks-clickhouse/commit/383b21f)).
